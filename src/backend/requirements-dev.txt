@@ -1,0 +1,4 @@
+# Extra packages for running the tests on your own machine.
+# They are NOT installed in the Docker image.
+-r requirements.txt
+pytest==9.2.0

@@ -1,0 +1,11 @@
+# Runtime dependencies for the container image. Every version is pinned so the
+# same image is built every time. Lines marked "direct" are the ones we use;
+# the rest are Flask's own dependencies.
+Flask==3.1.3          # direct: web framework
+gunicorn==27.0.1      # direct: production web server
+blinker==1.9.0
+click==8.5.1
+itsdangerous==2.2.0
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+Werkzeug==3.1.9

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-theme="pending">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Live view of an application that Argo CD deploys from Git to Kubernetes.">
+  <title>GitOps Dashboard</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the pod list</a>
+
+  <!-- The banner. Its colour, message and environment label come from k8s/configmap.yaml.
+       The big number is the image tag from k8s/deployment.yaml. Change either file in Git
+       and Argo CD updates this banner. -->
+  <header class="hero" id="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-bar">
+        <p class="brand">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <path d="M23.66 22.43A10 10 0 1 1 23.66 9.57" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M25.96 7.64 25.72 12.02 21.36 11.5Z" fill="currentColor"/>
+            <circle cx="16" cy="16" r="3.2" fill="currentColor"/>
+          </svg>
+          <span>GitOps Dashboard</span>
+        </p>
+        <p class="status" id="status" role="status">
+          <span class="status-dot" id="status-dot" data-state="connecting" aria-hidden="true"></span>
+          <span id="status-text">Connecting</span>
+        </p>
+        <p class="chip" id="env-chip">Environment unknown</p>
+      </div>
+
+      <div class="hero-message">
+        <h1 class="visually-hidden">GitOps Dashboard</h1>
+        <p class="message" id="banner" aria-live="polite">Waiting for the first answer from the app.</p>
+        <p class="source">Message, colour and environment label come from <code>k8s/configmap.yaml</code></p>
+      </div>
+
+      <div class="hero-version">
+        <p class="version" id="hero-version" aria-label="Running version">...</p>
+        <p class="version-note" id="version-note">Running release</p>
+        <p class="source">Image tag in <code>k8s/deployment.yaml</code></p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap layout">
+    <div class="primary">
+    <section class="pods" aria-labelledby="pods-title">
+      <div class="section-head">
+        <h2 id="pods-title">Pods answering requests</h2>
+        <p class="count" id="pod-count">0 pods</p>
+      </div>
+      <p class="hint">Each request goes to one pod. A pod that stops answering is marked silent, then removed from the list.</p>
+      <ul class="pod-list" id="pod-list"></ul>
+      <p class="empty" id="pod-empty">No pod has answered yet.</p>
+    </section>
+
+    <section class="changes" aria-labelledby="changes-title">
+      <h2 id="changes-title">What changed while this tab was open</h2>
+      <ol class="event-list" id="event-list" aria-live="polite"></ol>
+      <p class="empty" id="event-empty">Nothing yet. Change a file in <code>k8s/</code>, push it to GitHub, and Argo CD's update appears here.</p>
+    </section>
+    </div>
+
+    <aside class="side" aria-label="Release details and health checks">
+      <section aria-labelledby="release-title">
+        <h2 id="release-title">This release</h2>
+        <dl class="facts">
+          <div><dt>Version</dt><dd id="rel-version">...</dd></div>
+          <div><dt>Git commit</dt><dd class="code" id="rel-commit">...</dd></div>
+          <div><dt>Built on</dt><dd id="rel-built">...</dd></div>
+          <div><dt>Namespace</dt><dd class="code" id="rel-namespace">...</dd></div>
+          <div><dt>Python</dt><dd id="rel-python">...</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="health-title">
+        <h2 id="health-title">Health checks</h2>
+        <ul class="checks">
+          <li>
+            <span class="check-name">Liveness <code>/healthz</code></span>
+            <span class="check-state" id="liveness" data-state="unknown">Not checked yet</span>
+            <span class="check-note" id="liveness-note"></span>
+          </li>
+          <li>
+            <span class="check-name">Readiness <code>/readyz</code></span>
+            <span class="check-state" id="readiness" data-state="unknown">Not checked yet</span>
+            <span class="check-note" id="readiness-note"></span>
+          </li>
+        </ul>
+        <p class="hint">Kubernetes calls both addresses every few seconds. If liveness fails, it restarts the container. If readiness fails, it stops sending traffic to the pod.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Raw data for scripts and monitoring</p>
+    <ul class="links">
+      <li><a href="/healthz">/healthz</a></li>
+      <li><a href="/readyz">/readyz</a></li>
+      <li><a href="/api/info">/api/info</a></li>
+      <li><a href="/api/config">/api/config</a></li>
+      <li><a href="/metrics">/metrics</a></li>
+    </ul>
+  </footer>
+
+  <noscript>
+    <p class="noscript">This dashboard needs JavaScript to show live data. Turn it on for this page and reload.</p>
+  </noscript>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Let Git choose line endings for text files, so Windows and Linux agree.
+* text=auto
+
+# Files Git must never change.
+*.woff2 binary
+*.png binary
+*.pdf binary

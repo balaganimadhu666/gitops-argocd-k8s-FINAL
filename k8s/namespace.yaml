@@ -1,0 +1,10 @@
+# The namespace that holds the demo application. Argo CD creates it from this file.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gitops-demo
+  labels:
+    app.kubernetes.io/part-of: gitops-argocd-demo
+    # Kubernetes rejects any Pod in this namespace that is not locked down.
+    # The Deployment in this folder meets the "restricted" Pod Security Standard.
+    pod-security.kubernetes.io/enforce: restricted

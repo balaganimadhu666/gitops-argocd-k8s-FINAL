@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 960" width="1280" height="960" role="img" aria-labelledby="t d">
+<title id="t">GitOps workflow with Argo CD on Kubernetes</title>
+<desc id="d">A developer pushes code and manifests to GitHub and an image to Docker Hub. Argo CD inside a Minikube cluster pulls the Git repository, compares desired and live state, applies changes and reverts drift. The application runs in the gitops-demo namespace. A browser reaches the application Service and the Argo CD UI.</desc>
+<style>text{font-family:"Segoe UI","DejaVu Sans",Arial,sans-serif}</style>
+<defs>
+<marker id="a-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+</defs>
+<rect width="1280" height="960" fill="#ffffff"/>
+<text x="40" y="46" font-size="27" font-weight="700" fill="#0f172a" text-anchor="start">GitOps Workflow: Argo CD on Kubernetes</text>
+<text x="40" y="74" font-size="15" font-weight="400" fill="#475569" text-anchor="start">Git is the single source of truth. Argo CD pulls from Git and keeps the cluster equal to it.</text>
+<rect x="40" y="110" width="250" height="310" rx="10" fill="#eef6ff" stroke="#93c5fd" stroke-width="1.6"/>
+<text x="56" y="138" font-size="14" font-weight="700" fill="#1e40af" text-anchor="start">Your Windows PC</text>
+<rect x="58" y="158" width="214" height="52" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
+<text x="72" y="180" font-size="14" font-weight="700" fill="#0f172a" text-anchor="start">VS Code</text>
+<text x="72" y="198" font-size="12" font-weight="400" fill="#475569" text-anchor="start">edit code and YAML</text>
+<rect x="58" y="222" width="214" height="52" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
+<text x="72" y="244" font-size="14" font-weight="700" fill="#0f172a" text-anchor="start">Git</text>
+<text x="72" y="262" font-size="12" font-weight="400" fill="#475569" text-anchor="start">commit and push</text>
+<rect x="58" y="286" width="214" height="52" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
+<text x="72" y="308" font-size="14" font-weight="700" fill="#0f172a" text-anchor="start">Docker Desktop</text>
+<text x="72" y="326" font-size="12" font-weight="400" fill="#475569" text-anchor="start">build and push image</text>
+<rect x="58" y="350" width="214" height="52" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
+<text x="72" y="372" font-size="14" font-weight="700" fill="#0f172a" text-anchor="start">kubectl</text>
+<text x="72" y="390" font-size="12" font-weight="400" fill="#475569" text-anchor="start">inspect the cluster</text>
+<rect x="40" y="450" width="250" height="150" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="56" y="476" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">How to read this</text>
+<polyline points="56,502 100,502" fill="none" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-slate)"/>
+<text x="112" y="506.5" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">your actions</text>
+<polyline points="56,526 100,526" fill="none" stroke="#ea580c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-orange)"/>
+<text x="112" y="530.5" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">Argo CD sync flow</text>
+<polyline points="56,550 100,550" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-green)"/>
+<text x="112" y="554.5" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">live state feedback</text>
+<text x="56" y="584" font-size="12" font-weight="400" fill="#475569" text-anchor="start">Arrows point where data flows.</text>
+<rect x="360" y="110" width="270" height="180" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.6"/>
+<text x="376" y="138" font-size="14" font-weight="700" fill="#0f172a" text-anchor="start">GitHub repository</text>
+<rect x="376" y="148" width="124" height="20" rx="10" fill="#16a34a" stroke="#16a34a" stroke-width="1"/>
+<text x="438" y="162" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">SOURCE OF TRUTH</text>
+<text x="376" y="194" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">src/      application code</text>
+<text x="376" y="214" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">k8s/      Kubernetes manifests</text>
+<text x="376" y="234" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">argocd/   Application config</text>
+<text x="376" y="254" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">branch: main (public repo)</text>
+<rect x="360" y="330" width="270" height="130" rx="10" fill="#fefce8" stroke="#facc15" stroke-width="1.6"/>
+<text x="376" y="358" font-size="14" font-weight="700" fill="#854d0e" text-anchor="start">Your browser (same PC)</text>
+<text x="376" y="384" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">App → minikube service URL</text>
+<text x="376" y="404" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">Argo CD UI → https://localhost:8443</text>
+<text x="376" y="424" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">(through kubectl port-forward)</text>
+<rect x="360" y="640" width="270" height="130" rx="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.6"/>
+<text x="376" y="668" font-size="14" font-weight="700" fill="#075985" text-anchor="start">Docker Hub (image registry)</text>
+<text x="376" y="696" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">&lt;user&gt;/gitops-dashboard:1.0.0</text>
+<text x="376" y="716" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">Fixed version tags,</text>
+<text x="376" y="736" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">never :latest</text>
+<rect x="690" y="90" width="560" height="750" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="710" y="118" font-size="15" font-weight="700" fill="#1e293b" text-anchor="start">Kubernetes cluster (Minikube, Docker driver)</text>
+<rect x="710" y="135" width="520" height="290" rx="10" fill="#fff7ed" stroke="#fb923c" stroke-width="1.6"/>
+<text x="725" y="158" font-size="13.5" font-weight="700" fill="#9a3412" text-anchor="start">namespace: argocd</text>
+<text x="1215" y="158" font-size="11.5" font-weight="400" fill="#9a3412" text-anchor="end" font-style="italic">Reconciliation loop: Git (desired) vs cluster (live)</text>
+<rect x="722" y="175" width="150" height="115" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4"/>
+<text x="797" y="200" font-size="14" font-weight="700" fill="#9a3412" text-anchor="middle">repo-server</text>
+<text x="797" y="224" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">Clones the Git repo</text>
+<text x="797" y="243" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">Renders the YAML</text>
+<text x="797" y="262" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">= desired state</text>
+<rect x="912" y="175" width="150" height="115" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4"/>
+<text x="987" y="200" font-size="14" font-weight="700" fill="#9a3412" text-anchor="middle">controller</text>
+<text x="987" y="224" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">Compares desired</text>
+<text x="987" y="243" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">with live state;</text>
+<text x="987" y="262" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">syncs and self-heals</text>
+<rect x="722" y="310" width="150" height="95" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4"/>
+<text x="797" y="335" font-size="14" font-weight="700" fill="#9a3412" text-anchor="middle">argocd-server</text>
+<text x="797" y="359" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">Web UI and API</text>
+<text x="797" y="378" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">login: admin</text>
+<text x="1086" y="196" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">Also installed:</text>
+<text x="1086" y="212" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">redis, dex,</text>
+<text x="1086" y="228" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">applicationset,</text>
+<text x="1086" y="244" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">notifications</text>
+<rect x="710" y="452" width="520" height="370" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+<text x="725" y="475" font-size="13.5" font-weight="700" fill="#1e3a8a" text-anchor="start">namespace: gitops-demo</text>
+<rect x="722" y="495" width="150" height="90" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<text x="797" y="519" font-size="14" font-weight="700" fill="#1e3a8a" text-anchor="middle">Service</text>
+<text x="797" y="541" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">NodePort 30080</text>
+<text x="797" y="560" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">port 80 → 8080</text>
+<rect x="1068" y="495" width="150" height="90" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1143" y="519" font-size="14" font-weight="700" fill="#1e3a8a" text-anchor="middle">ConfigMap</text>
+<text x="1143" y="541" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">gitops-dashboard-</text>
+<text x="1143" y="560" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">config (banner, theme)</text>
+<rect x="722" y="615" width="496" height="195" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<text x="738" y="640" font-size="13" font-weight="700" fill="#1e3a8a" text-anchor="start">Deployment: gitops-dashboard (replicas: 2)</text>
+<rect x="738" y="655" width="150" height="95" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="813" y="679" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Pod 1</text>
+<text x="813" y="701" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">image :1.0.0</text>
+<text x="813" y="720" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">/healthz  /readyz</text>
+<text x="813" y="739" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">non-root, read-only</text>
+<rect x="902" y="655" width="150" height="95" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="977" y="679" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Pod 2</text>
+<text x="977" y="701" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">image :1.0.0</text>
+<text x="977" y="720" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">/healthz  /readyz</text>
+<text x="977" y="739" font-size="12" font-weight="400" fill="#0f172a" text-anchor="middle">non-root, read-only</text>
+<text x="738" y="774" font-size="12" font-weight="400" fill="#0f172a" text-anchor="start">ReplicaSet keeps 2 Pods running. RollingUpdate: new Pods first.</text>
+<text x="738" y="794" font-size="12" font-weight="400" fill="#0f172a" text-anchor="start">ConfigMap is mounted as files at /etc/gitops-config</text>
+<text x="1070" y="690" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">Rollout =</text>
+<text x="1070" y="706" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">new image tag</text>
+<text x="1070" y="722" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">in Git</text>
+<polyline points="290,248 358,248" fill="none" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a-slate)"/>
+<text x="325" y="228" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">git push</text>
+<circle cx="325" cy="248" r="12" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+<text x="325" y="252.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<polyline points="290,312 325,312 325,705 358,705" fill="none" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a-slate)"/>
+<circle cx="325" cy="520" r="12" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+<text x="325" y="524.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="343" y="524" font-size="12" font-weight="400" fill="#475569" text-anchor="start">docker push</text>
+<polyline points="630,200 720,200" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a-orange)"/>
+<text x="668" y="190" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">pull</text>
+<circle cx="668" cy="222" r="12" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<text x="668" y="226.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<polyline points="872,232 910,232" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a-orange)"/>
+<circle cx="891" cy="258" r="12" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<text x="891" y="262.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<polyline points="1005,292 1005,450" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a-orange)"/>
+<circle cx="1005" cy="372" r="12" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<text x="1005" y="376.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="1023" y="368" font-size="12" font-weight="400" fill="#475569" text-anchor="start">apply</text>
+<text x="1023" y="383" font-size="12" font-weight="400" fill="#475569" text-anchor="start">(sync)</text>
+<polyline points="960,450 960,292" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a-green)"/>
+<circle cx="960" cy="372" r="12" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+<text x="960" y="376.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="942" y="368" font-size="12" font-weight="400" fill="#475569" text-anchor="end">watch</text>
+<text x="942" y="383" font-size="12" font-weight="400" fill="#475569" text-anchor="end">(drift)</text>
+<polyline points="630,705 720,705" fill="none" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a-slate)"/>
+<text x="665" y="695" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">pull</text>
+<circle cx="665" cy="727" r="12" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+<text x="665" y="731.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<polyline points="630,430 655,430 655,540 720,540" fill="none" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a-slate)"/>
+<circle cx="655" cy="485" r="12" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+<text x="655" y="489.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+<text x="639" y="489" font-size="12" font-weight="400" fill="#475569" text-anchor="end">HTTP</text>
+<polyline points="630,355 720,355" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a-orange)"/>
+<text x="668" y="345" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">HTTPS</text>
+<circle cx="668" cy="377" r="12" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<text x="668" y="381.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
+<polyline points="797,585 797,613" fill="none" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a-slate)"/>
+<text x="808" y="603" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">traffic</text>
+<polyline points="1143,585 1143,613" fill="none" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a-slate)"/>
+<text x="1154" y="603" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">mounted</text>
+<rect x="40" y="862" width="1210" height="84" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<circle cx="62" cy="884" r="8.5" fill="#334155"/>
+<text x="62" y="887.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="78" y="888" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">git push: code and manifests go to GitHub</text>
+<circle cx="62" cy="906" r="8.5" fill="#334155"/>
+<text x="62" y="909.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="78" y="910" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">docker push: new image version to Docker Hub</text>
+<circle cx="62" cy="928" r="8.5" fill="#ea580c"/>
+<text x="62" y="931.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="78" y="932" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">Argo CD pulls the repo (about every 3 min)</text>
+<circle cx="462" cy="884" r="8.5" fill="#ea580c"/>
+<text x="462" y="887.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="478" y="888" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">Rendered YAML = desired state, to controller</text>
+<circle cx="462" cy="906" r="8.5" fill="#ea580c"/>
+<text x="462" y="909.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="478" y="910" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">Controller applies changes (auto-sync, prune)</text>
+<circle cx="462" cy="928" r="8.5" fill="#16a34a"/>
+<text x="462" y="931.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="478" y="932" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">Controller watches live state, reverts drift</text>
+<circle cx="862" cy="884" r="8.5" fill="#334155"/>
+<text x="862" y="887.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<text x="878" y="888" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">Kubelet pulls the image tag named in the Deployment</text>
+<circle cx="862" cy="906" r="8.5" fill="#334155"/>
+<text x="862" y="909.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+<text x="878" y="910" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">HTTP to the Service (NodePort 30080)</text>
+<circle cx="862" cy="928" r="8.5" fill="#ea580c"/>
+<text x="862" y="931.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
+<text x="878" y="932" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">HTTPS to Argo CD UI (port-forward 8443)</text>
+</svg>

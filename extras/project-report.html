@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GitOps Workflow Using Argo CD on Kubernetes: Project Report</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  HOW TO CHANGE THIS REPORT AND MAKE A NEW PDF
+  1. Edit the text below in any editor (VS Code is fine).
+  2. Open this file in Chrome. Keep it inside the project folder, because the fonts load from ../src/frontend/fonts.
+  3. Press Ctrl+P. Destination: Save as PDF. Paper size: A4. Margins: Default. Untick "Headers and footers".
+  4. Check that the PDF has at most 2 pages (the footer says "Page 1 of 2").
+  To add your name and repository link, follow the EDIT comment below the title.
+-->
+<style>
+  @font-face { font-family: "Barlow"; font-weight: 400; font-style: normal; src: url("../src/frontend/fonts/barlow-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 500; font-style: normal; src: url("../src/frontend/fonts/barlow-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 600; font-style: normal; src: url("../src/frontend/fonts/barlow-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: normal; src: url("../src/frontend/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-style: normal; src: url("../src/frontend/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+
+  :root {
+    --ink: #1b2236;
+    --muted: #5a647c;
+    --accent: #34439f;
+    --accent-dark: #222c6e;
+    --soft: #eef0fb;
+    --line: #d8dcea;
+  }
+
+  @page {
+    size: A4;
+    margin: 14mm 16mm 17mm 16mm;
+    @bottom-left  { content: "GitOps Workflow Using Argo CD on Kubernetes"; font: 400 8pt "Barlow", sans-serif; color: #7a8399; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages);   font: 400 8pt "Barlow", sans-serif; color: #7a8399; }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    font-family: "Barlow", "Segoe UI", Arial, sans-serif;
+    font-size: 9.4pt;
+    line-height: 1.4;
+    color: var(--ink);
+    background: #fff;
+  }
+  strong { font-weight: 600; }
+
+  .title { border-left: 4pt solid var(--accent); padding: 1pt 0 1pt 11pt; margin: 0; }
+  .kicker { margin: 0 0 3pt; font-weight: 600; font-size: 9.4pt; color: var(--accent); }
+  h1 { margin: 0; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 27pt; line-height: 1.04; color: var(--accent-dark); letter-spacing: 0.005em; }
+  .sub { margin: 4pt 0 0; font-size: 9.4pt; color: var(--muted); }
+  .byline { margin: 3pt 0 0; font-size: 9pt; color: var(--muted); }
+
+  h2 {
+    margin: 11pt 0 4.5pt;
+    padding-bottom: 2pt;
+    border-bottom: 0.7pt solid var(--line);
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-weight: 700;
+    font-size: 14pt;
+    line-height: 1.15;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+    break-after: avoid;
+  }
+
+  p { margin: 0; text-wrap: pretty; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; align-items: start; }
+  .cols.flow { display: block; column-count: 2; column-gap: 8mm; }
+  .cols.flow p + p { margin-top: 4pt; }
+
+  code {
+    font-family: "Barlow", sans-serif;
+    font-weight: 500;
+    font-size: 0.96em;
+    background: var(--soft);
+    padding: 0 0.8pt;
+    box-shadow: 0 0 0 1pt var(--soft);
+    border-radius: 2pt;
+    white-space: nowrap;
+    color: var(--accent-dark);
+  }
+
+  figure { margin: 8pt 0 0; }
+  figure svg { display: block; width: 100%; height: auto; border: 0.7pt solid var(--line); border-radius: 3pt; background: #fff; }
+  figcaption { margin-top: 3.5pt; font-size: 8.2pt; line-height: 1.36; color: var(--muted); }
+  figcaption strong { color: var(--ink); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; line-height: 1.3; }
+  th { text-align: left; font-weight: 600; color: var(--accent-dark); background: var(--soft); padding: 2.8pt 6pt; border-bottom: 0.9pt solid #bfc6e6; }
+  td { padding: 2.8pt 6pt; border-bottom: 0.5pt solid var(--line); vertical-align: top; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  tr { break-inside: avoid; }
+  .tools td:nth-child(2) { color: var(--muted); white-space: nowrap; }
+
+  .page-two { break-before: page; }
+  .page-two h2:first-child { margin-top: 0; }
+
+  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; column-count: 2; column-gap: 8mm; }
+  ol.steps li { counter-increment: s; position: relative; padding-left: 19pt; margin: 0 0 5.5pt; break-inside: avoid; text-wrap: pretty; }
+  ol.steps li::before {
+    content: counter(s);
+    position: absolute; left: 0; top: -2pt; width: 15pt;
+    font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 16pt; line-height: 1.1; color: var(--accent);
+  }
+
+  .tests-title { margin: 8pt 0 4pt; font-weight: 600; font-size: 9.4pt; color: var(--accent-dark); }
+  .sources { margin: 7pt 0 0; font-size: 8.2pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="title">
+  <p class="kicker">Elevate Labs, Project 10</p>
+  <h1>GitOps Workflow Using Argo CD on Kubernetes</h1>
+  <p class="sub">Project report. A pull-based delivery pipeline on a local Minikube cluster, built with free tools on Windows.</p>
+  <!-- EDIT: in the next line, replace YOUR NAME and YOUR_GITHUB_USERNAME, then delete the word hidden. -->
+  <p class="byline" hidden>Prepared by YOUR NAME. Repository: https://github.com/YOUR_GITHUB_USERNAME/gitops-argocd-k8s</p>
+</header>
+
+<section>
+  <h2>Introduction</h2>
+  <div class="cols">
+    <p>Teams release changes many times a day, and every release is a chance for the running system and the written plan to drift apart. GitOps closes that gap. The desired state is written as files in a Git repository, and a program inside the cluster pulls those files and makes the real system match them. Git keeps the history of every change: who made it, when, and how to undo it.</p>
+    <p>This project builds that workflow on one Windows PC with free tools only. A small web app, the GitOps Dashboard, is packaged as a container image and deployed to a local Kubernetes cluster by Argo CD, a GitOps controller. It shows four ideas in practice: Git as the single source of truth, automatic delivery by pull, self-healing of manual changes, and version management through Git.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Abstract</h2>
+  <div class="cols flow">
+    <p>The GitOps Dashboard is a Flask web app that shows its version, the Pods that answer its requests, and the settings it reads from a Kubernetes ConfigMap. It is built into a multi-stage Docker image that runs as a non-root user and is pushed to Docker Hub under fixed version tags, 1.0.0 and 1.1.0.</p>
+    <p>A public GitHub repository holds the code, four Kubernetes manifests (namespace, ConfigMap, Deployment with two replicas, NodePort Service) and one Argo CD Application. Argo CD v3.6.1 in Minikube watches the <code>k8s</code> folder of the <code>main</code> branch with automated sync, pruning and self-healing enabled. Four tests cover initial deployment, automatic update, self-healing and version management.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 640 178" role="img" aria-labelledby="fig-title fig-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="fig-title">The GitOps flow</title>
+      <desc id="fig-desc">A developer pushes code to GitHub and an image to Docker Hub. Argo CD pulls the repository, applies it to the Kubernetes cluster and keeps watching the live state. The cluster pulls the image from Docker Hub.</desc>
+      <style>
+        .h  { font: 600 11px "Barlow", sans-serif; fill: #1b2236; }
+        .t  { font: 400 9.5px "Barlow", sans-serif; fill: #394058; }
+        .tb { font: 600 9.5px "Barlow", sans-serif; fill: #1b2236; }
+        .s  { font: 500 8.5px "Barlow", sans-serif; fill: #5a647c; }
+        .n  { font: 600 8.5px "Barlow", sans-serif; text-anchor: middle; }
+        .chip { font: 600 8.5px "Barlow", sans-serif; fill: #ffffff; text-anchor: middle; }
+        .outer { fill: #f5f6fd; stroke: #b9c0e3; stroke-width: 1; }
+        .argo  { fill: #fff6f0; stroke: #f0b79b; stroke-width: 1; }
+        .k8s   { fill: #f2f8f3; stroke: #a9d2b0; stroke-width: 1; }
+        .box   { fill: #ffffff; stroke: #c9cfe6; stroke-width: 0.9; }
+        .ln    { fill: none; stroke-width: 1.4; }
+      </style>
+      <defs>
+        <marker id="ah-ink"    markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#394058"/></marker>
+        <marker id="ah-orange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#d9480f"/></marker>
+        <marker id="ah-green"  markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2b8a3e"/></marker>
+      </defs>
+
+      <!-- Your PC -->
+      <rect class="outer" x="6" y="8" width="114" height="128" rx="5"/>
+      <text class="h" x="15" y="24">Your Windows PC</text>
+      <rect class="box" x="14" y="32" width="98" height="28" rx="3"/>
+      <text class="tb" x="22" y="44">Text editor</text><text class="t" x="22" y="55">edit code and YAML</text>
+      <rect class="box" x="14" y="66" width="98" height="28" rx="3"/>
+      <text class="tb" x="22" y="78">Git</text><text class="t" x="22" y="89">commit and push</text>
+      <rect class="box" x="14" y="100" width="98" height="28" rx="3"/>
+      <text class="tb" x="22" y="112">Docker Desktop</text><text class="t" x="22" y="123">build, push image</text>
+
+      <!-- GitHub -->
+      <rect class="outer" x="176" y="8" width="124" height="84" rx="5"/>
+      <text class="h" x="185" y="24">GitHub repository</text>
+      <text class="t" x="185" y="40">src/   k8s/   argocd/</text>
+      <text class="t" x="185" y="52">branch main, public</text>
+      <rect x="185" y="62" width="84" height="15" rx="7.5" fill="#2b8a3e"/>
+      <text class="chip" x="227" y="72.6">source of truth</text>
+
+      <!-- Docker Hub -->
+      <rect class="outer" x="176" y="100" width="124" height="64" rx="5"/>
+      <text class="h" x="185" y="116">Docker Hub</text>
+      <text class="t" x="185" y="130">gitops-dashboard</text>
+      <text class="t" x="185" y="142">tags 1.0.0 and 1.1.0</text>
+      <text class="s" x="185" y="155">never :latest</text>
+
+      <!-- Argo CD -->
+      <rect class="argo" x="356" y="8" width="130" height="128" rx="5"/>
+      <text class="h" x="365" y="24">Argo CD v3.6.1</text>
+      <text class="s" x="365" y="35">namespace argocd</text>
+      <rect class="box" x="364" y="42" width="114" height="32" rx="3"/>
+      <text class="tb" x="372" y="55">repo-server</text><text class="t" x="372" y="67">renders the YAML</text>
+      <rect class="box" x="364" y="92" width="114" height="36" rx="3"/>
+      <text class="tb" x="372" y="104">controller</text><text class="t" x="372" y="114">compare, sync,</text><text class="t" x="372" y="124">self-heal</text>
+
+      <!-- Kubernetes -->
+      <rect class="k8s" x="528" y="8" width="106" height="162" rx="5"/>
+      <text class="h" x="537" y="24">Minikube</text>
+      <text class="s" x="537" y="35">namespace gitops-demo</text>
+      <rect class="box" x="536" y="42" width="90" height="20" rx="3"/>
+      <text class="tb" x="544" y="55.5">ConfigMap</text>
+      <rect class="box" x="536" y="68" width="90" height="30" rx="3"/>
+      <text class="tb" x="544" y="80">Service</text><text class="t" x="544" y="91">NodePort 30080</text>
+      <rect class="box" x="536" y="104" width="90" height="60" rx="3"/>
+      <text class="tb" x="544" y="116">Deployment</text><text class="t" x="544" y="127">image 1.0.0</text>
+      <rect class="box" x="544" y="135" width="32" height="22" rx="2.5"/><text class="s" x="560" y="149" style="text-anchor:middle">Pod</text>
+      <rect class="box" x="584" y="135" width="32" height="22" rx="2.5"/><text class="s" x="600" y="149" style="text-anchor:middle">Pod</text>
+
+      <!-- 1 git push -->
+      <path class="ln" d="M120,80 H176" stroke="#394058" marker-end="url(#ah-ink)"/>
+      <text class="s" x="148" y="71" style="text-anchor:middle">git push</text>
+      <circle cx="148" cy="80" r="6.5" fill="#fff" stroke="#394058" stroke-width="1.2"/><text class="n" x="148" y="83" fill="#394058">1</text>
+      <!-- 2 docker push -->
+      <path class="ln" d="M120,114 H176" stroke="#394058" marker-end="url(#ah-ink)"/>
+      <text class="s" x="148" y="105" style="text-anchor:middle">docker push</text>
+      <circle cx="148" cy="114" r="6.5" fill="#fff" stroke="#394058" stroke-width="1.2"/><text class="n" x="148" y="117" fill="#394058">2</text>
+      <!-- 3 pull -->
+      <path class="ln" d="M300,58 H356" stroke="#d9480f" marker-end="url(#ah-orange)"/>
+      <text class="s" x="328" y="48" style="text-anchor:middle">pull, ~3 min</text>
+      <circle cx="328" cy="58" r="6.5" fill="#fff" stroke="#d9480f" stroke-width="1.2"/><text class="n" x="328" y="61" fill="#d9480f">3</text>
+      <!-- 4 desired state -->
+      <path class="ln" d="M421,74 V92" stroke="#d9480f" marker-end="url(#ah-orange)"/>
+      <circle cx="421" cy="83" r="6.5" fill="#fff" stroke="#d9480f" stroke-width="1.2"/><text class="n" x="421" y="86" fill="#d9480f">4</text>
+      <text class="s" x="431" y="86">desired state</text>
+      <!-- 5 apply -->
+      <path class="ln" d="M478,108 H528" stroke="#d9480f" marker-end="url(#ah-orange)"/>
+      <text class="s" x="503" y="98" style="text-anchor:middle">apply</text>
+      <circle cx="503" cy="108" r="6.5" fill="#fff" stroke="#d9480f" stroke-width="1.2"/><text class="n" x="503" y="111" fill="#d9480f">5</text>
+      <!-- 6 watch -->
+      <path class="ln" d="M528,126 H478" stroke="#2b8a3e" marker-end="url(#ah-green)"/>
+      <circle cx="503" cy="126" r="6.5" fill="#fff" stroke="#2b8a3e" stroke-width="1.2"/><text class="n" x="503" y="129" fill="#2b8a3e">6</text>
+      <text class="s" x="503" y="139" style="text-anchor:middle">watch</text>
+      <!-- 7 kubelet pulls the image -->
+      <path class="ln" d="M300,152 H528" stroke="#394058" marker-end="url(#ah-ink)"/>
+      <circle cx="328" cy="152" r="6.5" fill="#fff" stroke="#394058" stroke-width="1.2"/><text class="n" x="328" y="155" fill="#394058">7</text>
+      <text class="s" x="342" y="147">kubelet pulls the image tag</text>
+    </svg>
+    <figcaption><strong>Figure 1. The GitOps flow.</strong> Argo CD (orange) pulls the repository about every 3 minutes, applies the desired state (5) and keeps watching the live state (6, green) to revert drift. The kubelet pulls the image tag that the Deployment names (7). The full diagram is <code>docs/architecture.png</code>.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Tools Used</h2>
+  <table class="tools">
+    <thead><tr><th>Tool</th><th>Version</th><th>Role in the project</th></tr></thead>
+    <tbody>
+      <tr><td>Git</td><td>Git for Windows</td><td>Version control. The commit history records every change.</td></tr>
+      <tr><td>GitHub</td><td>public repository</td><td>Hosts the repository that Argo CD watches: the single source of truth.</td></tr>
+      <tr><td>Docker Desktop</td><td>WSL 2 backend</td><td>Builds and runs container images on Windows.</td></tr>
+      <tr><td>Docker Hub</td><td>public repository</td><td>Stores the image under the fixed tags 1.0.0 and 1.1.0.</td></tr>
+      <tr><td>Minikube</td><td>Docker driver</td><td>A one-node Kubernetes cluster on the PC.</td></tr>
+      <tr><td>kubectl</td><td>current release</td><td>Command-line client to inspect and change the cluster.</td></tr>
+      <tr><td>Argo CD</td><td>v3.6.1</td><td>GitOps controller: pulls Git, compares, syncs and self-heals.</td></tr>
+      <tr><td>Python and Flask</td><td>3.13 and 3.1.3</td><td>The demo web app, served by gunicorn 27.0.1.</td></tr>
+      <tr><td>YAML and PowerShell</td><td>API v1, apps/v1</td><td>Declarative manifests, and scripts to configure, build and push.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page-two">
+  <h2>Steps Involved in Building the Project</h2>
+  <ol class="steps">
+    <li><strong>Plan the architecture.</strong> Chose pull-based GitOps: GitHub holds the desired state and Argo CD pulls it from inside the cluster. Fixed one set of namespaces, names, ports and image tags for every file.</li>
+    <li><strong>Install the tools on Windows.</strong> Git, Python, Docker Desktop (WSL 2), kubectl and Minikube, each checked with a version command. Started a one-node cluster with the Docker driver.</li>
+    <li><strong>Develop the application.</strong> A Flask backend with health, readiness, info, config and metrics routes, and a web page that shows the version, the answering Pods and the ConfigMap settings. 20 automated tests cover the backend.</li>
+    <li><strong>Containerize it.</strong> A two-stage Dockerfile on <code>python:3.13-slim</code> runs as a non-root user and records the version, commit and build date. The image gets a fixed tag and is pushed to Docker Hub.</li>
+    <li><strong>Manage the repository.</strong> A public GitHub repository on branch <code>main</code>. A <code>.gitignore</code> file and a scan before every push keep passwords and tokens out of Git.</li>
+    <li><strong>Write the Kubernetes manifests.</strong> A namespace with the restricted Pod Security level, a ConfigMap, a Deployment (2 replicas, rolling update, probes, resource limits, hardened security context) and a NodePort Service on port 30080.</li>
+    <li><strong>Install Argo CD.</strong> Applied the pinned v3.6.1 manifest and waited for its seven Pods. Opened the web page through a local tunnel, changed the admin password and deleted the first-login Secret.</li>
+    <li><strong>Define the Application.</strong> One Application points at the <code>k8s</code> folder of <code>main</code> and the <code>gitops-demo</code> namespace, with automated sync, prune, self-heal and a retry limit of 3.</li>
+    <li><strong>Run the four tests.</strong> Initial deployment, automatic update, self-healing and version management (table below).</li>
+    <li><strong>Record evidence and troubleshoot.</strong> A checklist of 12 screenshots records the evidence, and a troubleshooting guide lists symptoms, causes and fixes.</li>
+  </ol>
+
+  <p class="tests-title">The four tests (step 9)</p>
+  <table>
+    <thead><tr><th>Test</th><th>What is changed</th><th>Expected result</th></tr></thead>
+    <tbody>
+      <tr><td>1. Initial deployment</td><td>The Application file is applied once.</td><td>Argo CD creates the namespace, ConfigMap, Service and Deployment from Git.</td></tr>
+      <tr><td>2. Automatic update</td><td>2A: the ConfigMap is edited. 2B: the image tag changes from 1.0.0 to 1.1.0. Each change is committed and pushed.</td><td>Argo CD applies each commit within about 3 minutes. The ConfigMap change needs no Pod restart. The new tag rolls out one Pod at a time.</td></tr>
+      <tr><td>3. Self-healing</td><td>3A: the Deployment is scaled to 5 by hand. 3B: the Service is deleted. 3C: a Pod is deleted.</td><td>Argo CD sets the replicas back to 2 and creates the Service again. Kubernetes itself replaces the deleted Pod.</td></tr>
+      <tr><td>4. Version management</td><td>The release commit is reverted with <code>git revert</code> and pushed.</td><td>The cluster returns to 1.0.0. The History page and <code>git log</code> keep the record.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Conclusion</h2>
+  <div class="cols">
+    <p>The project builds a complete GitOps loop from free tools. With automated sync and self-heal switched on, a change committed to the <code>main</code> branch reaches the cluster without a manual deploy command, and a manual change to a managed object is reverted to what Git says. A release is one edited image tag and a rollback is one revert commit, so every change is recorded in Git with its author, time and reason. Because the cluster pulls, a delivery pipeline never needs credentials for the cluster.</p>
+    <p>The setup has limits. It runs on one local node, Argo CD checks Git about every three minutes instead of reacting to a webhook, the image is built by a script instead of a CI pipeline, and the repository holds no secrets. Natural next steps are a CI pipeline that builds the image and proposes the tag change, separate environments with Kustomize, secret management with Sealed Secrets or External Secrets, ingress with TLS, and monitoring.</p>
+  </div>
+  <p class="sources">Sources: Argo CD, Kubernetes, Docker and Minikube documentation; the OpenGitOps principles (opengitops.dev).</p>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Tells Argo CD which Git folder to watch and where to deploy it.
+# You apply this file once with kubectl. After that, Git drives everything.
+#
+#   kubectl apply -f argocd/application.yaml
+#
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitops-dashboard
+  namespace: argocd           # Application objects live in the namespace Argo CD runs in
+  # Deleting this Application also deletes everything it deployed.
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    # Your GitHub user name goes in the address. scripts/configure.ps1 sets it.
+    repoURL: https://github.com/YOUR_GITHUB_USERNAME/gitops-argocd-k8s.git
+    targetRevision: main      # the branch to follow
+    path: k8s                 # the folder with the manifests
+  destination:
+    server: https://kubernetes.default.svc   # "this cluster"
+    namespace: gitops-demo
+  syncPolicy:
+    automated:
+      prune: true             # delete cluster objects that were removed from Git
+      selfHeal: true          # undo changes made by hand with kubectl
+    retry:
+      limit: 3
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 2m

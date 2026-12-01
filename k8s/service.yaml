@@ -1,0 +1,20 @@
+# Gives the Pods one stable address and shares the traffic between them.
+apiVersion: v1
+kind: Service
+metadata:
+  name: gitops-dashboard
+  namespace: gitops-demo
+  labels:
+    app.kubernetes.io/name: gitops-dashboard
+    app.kubernetes.io/part-of: gitops-argocd-demo
+spec:
+  type: NodePort
+  # Send traffic to every Ready Pod that carries this label.
+  selector:
+    app.kubernetes.io/name: gitops-dashboard
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80            # the Service's own port inside the cluster
+      targetPort: http    # the container port named "http" (8080) in deployment.yaml
+      nodePort: 30080     # the port opened on the Minikube node (allowed range 30000-32767)

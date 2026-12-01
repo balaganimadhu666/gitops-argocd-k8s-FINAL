@@ -1,0 +1,32 @@
+# Files Docker should not send to the build. A small build context builds faster
+# and keeps notes, tests and secrets out of the image.
+.git
+.gitignore
+.gitattributes
+.dockerignore
+Dockerfile
+README.md
+LICENSE
+
+# Deployment files and documentation: not needed to run the app.
+docs
+k8s
+argocd
+scripts
+screenshots
+extras
+
+# Tests and local tooling.
+src/backend/tests
+src/backend/pytest.ini
+src/backend/requirements-dev.txt
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.venv
+**/venv
+
+# Never send secrets into a build.
+.env
+*.pem
+*.key

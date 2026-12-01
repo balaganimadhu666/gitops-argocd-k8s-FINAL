@@ -1,0 +1,19 @@
+# Settings the dashboard reads while it runs. Each key becomes one file in
+# /etc/gitops-config inside the Pod (see the volume in deployment.yaml).
+# Edit a value, commit and push: Argo CD applies it and the page changes
+# without restarting any Pod.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gitops-dashboard-config
+  namespace: gitops-demo
+  labels:
+    app.kubernetes.io/name: gitops-dashboard
+    app.kubernetes.io/part-of: gitops-argocd-demo
+data:
+  # Short name shown in the page header. Up to 40 characters.
+  environment: "minikube"
+  # Message shown in the banner. Up to 200 characters.
+  banner_message: "This text lives in k8s/configmap.yaml. Argo CD deployed it from Git."
+  # One of: indigo, emerald, amber, rose, slate.
+  theme: "indigo"
